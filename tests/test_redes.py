@@ -37,3 +37,12 @@ def test_youtube_short_titulo_cortado_e_shorts(tmp_path):
     assert meta["title"] == "t" * 100 and meta["categoryId"] == "24" and meta["type"] == "short"
     assert meta["madeForKids"] is False and meta["notifySubscribers"] is True
     assert b.posts[r["id"]]["texto"].endswith("#shorts")
+
+
+def test_tiktok_legenda_e_hashtags(tmp_path):
+    v = tmp_path / "v.mp4"
+    v.write_bytes(b"video")
+    b = BufferFalso()
+    post = b.posts[redes.postar(b, "tiktok", _edit(), v, None, config.PADRAO)["id"]]
+    assert post["canal"] == "canal-tiktok" and post["texto"] == "boa\n\n#a #b #c #d"
+    assert post["metadata"] == {"tiktok": {"isAiGenerated": False}}

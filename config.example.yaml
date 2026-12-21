@@ -4,8 +4,8 @@
 # Sem esta linha, o app usa a pasta "Prontos" ao lado da pasta do projeto (ex.: ...\VnZ Edits\Prontos).
 # pasta_prontos: D:\Edits\Prontos
 
-# Redes onde postar: instagram, youtube
-redes: [instagram, youtube]
+# Redes onde postar: instagram, youtube, tiktok
+redes: [instagram, youtube, tiktok]
 
 # Quantos posts por dia em cada rede (1 a 3)
 posts_por_dia: 1

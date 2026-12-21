@@ -14,7 +14,7 @@ ARQ_CONFIG = RAIZ / "config.yaml"
 
 PADRAO: dict = {
     "pasta_prontos": str(RAIZ.parent / "Prontos"),  # VnZ Edits\Prontos, ao lado da pasta do projeto
-    "redes": ["instagram", "youtube"],
+    "redes": ["instagram", "youtube", "tiktok"],
     "posts_por_dia": 1,
     "horario_base": "19:00",
     "variacao_min": 20,
@@ -29,7 +29,7 @@ PADRAO: dict = {
 }
 
 CHAVES_REGRAS = ("redes", "posts_por_dia", "horario_base", "variacao_min", "carencia_min", "max_agendados_por_canal")
-REDES_CONHECIDAS = ("instagram", "youtube")
+REDES_CONHECIDAS = ("instagram", "youtube", "tiktok")
 
 
 def agora() -> datetime:
@@ -63,7 +63,7 @@ def _validar(regras: dict) -> dict:
     for chave, valor in regras.items():
         if chave == "redes":
             if not isinstance(valor, list) or not valor or any(r not in REDES_CONHECIDAS for r in valor):
-                raise ValueError("Escolha pelo menos uma rede: instagram e/ou youtube.")
+                raise ValueError("Escolha pelo menos uma rede: instagram, youtube ou tiktok.")
             ok[chave] = list(dict.fromkeys(valor))
         elif chave == "horario_base":
             m = re.fullmatch(r"(\d{2}):(\d{2})", str(valor))

@@ -248,3 +248,12 @@ def test_titulo_com_nome_reservado_do_windows_vira_nome_aceito(pasta, titulo):
     assert nome.split(".")[0].upper() not in {"CON", "PRN", "AUX", "NUL", "COM1", "LPT9"}
     e = pasta.importar(io.BytesIO(b"v1"), titulo, AGORA)
     assert pasta.carregar(e.id).titulo == titulo and pasta.video(e.id).read_bytes() == b"v1"
+
+
+def test_chip_publicado_nas_tres_redes(pasta):
+    _arquivo(pasta, "Resenha.mp4", b"v1", idade_s=600)
+    [e] = pasta.varrer(AGORA)
+    e.origem_texto = "claude"
+    e.criado_em = "2020-01-01T00:00:00-03:00"
+    e.redes = {r: PostRede(status="publicado") for r in ("instagram", "youtube", "tiktok")}
+    assert situacao(e, AGORA, 30) == ("publicado", "publicado · IG, YT e TT")

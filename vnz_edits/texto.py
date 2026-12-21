@@ -33,7 +33,7 @@ def achar_claude() -> str | None:
 def montar_pedido(titulo: str, descricao_canal: str) -> str:
     return (
         f"{descricao_canal}\n\n"
-        f"Escreva a legenda e as hashtags de um post (Reels no Instagram e Shorts no YouTube) de um edit com o "
+        f"Escreva a legenda e as hashtags de um post (Reels no Instagram, Shorts no YouTube e TikTok) de um edit com o "
         f"título: “{titulo}”.\n"
         "Regras:\n"
         f"- legenda curta, em português do Brasil, com até {MAX_LEGENDA} caracteres, no tom do canal;\n"

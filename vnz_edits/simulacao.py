@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import config
-from .buffer import ErroBuffer, ErroConexao, PostSumiu
+from .buffer import ErroBuffer, ErroConexao, PostSumiu, SemCanal
 
 LIMITE_BYTES = 100 * 1024 * 1024
 
@@ -24,6 +24,7 @@ class BufferFalso:
         self.posts: dict[str, dict] = {}
         self._seq = 0
         self.chamadas = 0
+        self.sem_canal: set[str] = set()  # redes que não estão conectadas
         self.falhar_tudo: Exception | None = None
         self.falhar_apagar: Exception | None = None
         self.falhar_ver: Exception | None = None
@@ -46,6 +47,9 @@ class BufferFalso:
         return True, "Modo simulação: nada é postado de verdade"
 
     def canal_id(self, rede: str) -> str:
+        if rede in self.sem_canal:
+            self._chamada()  # o Buffer de verdade pergunta os canais de novo
+            raise SemCanal(f"Nenhum canal de {rede} conectado no Buffer.")
         return f"canal-{rede}"
 
     def enviar_video(self, caminho: Path) -> str:

@@ -144,7 +144,7 @@ def test_estado_e_semana(amb):
     _agendado(amb)
     s = amb.cli.get("/api/semana").json()
     assert len(s) == 7 and s[0]["rotulo"].startswith("Hoje")
-    assert {i["rede"] for i in s[0]["slots"]} == {"instagram", "youtube"}
+    assert {i["rede"] for i in s[0]["slots"]} == {"instagram", "youtube", "tiktok"}
 
 
 def test_atualizar(amb):
@@ -188,7 +188,15 @@ def test_atualizar_le_o_buffer_uma_vez_so_e_ja_mostra_o_que_saiu(amb):
     amb.rel.agora += timedelta(days=2)
     amb.buf.chamadas = 0
     assert amb.cli.post("/api/atualizar").status_code == 200
-    assert amb.buf.chamadas == 2  # uma leitura por rede
+    assert amb.buf.chamadas == 3  # uma leitura por rede
     assert {p["status"] for p in amb.cli.get("/api/edits").json()[0]["redes"].values()} == {"publicado"}
     amb.cli.get("/api/semana")
-    assert amb.buf.chamadas == 2  # a semana sai da leitura que acabou de ser feita
+    assert amb.buf.chamadas == 3  # a semana sai da leitura que acabou de ser feita
+
+
+def test_edit_mostra_rede_sem_canal_no_buffer(amb):
+    from vnz_edits.app import edit_json
+    from vnz_edits.edits import Edit
+    e = Edit(id="x", titulo="x", criado_em="2026-12-21T15:00:00-03:00", video_mtime=0.0, origem_texto="claude")
+    d = edit_json(e, {"redes": ["instagram", "tiktok"], "carencia_min": 30}, config.agora(), {"tiktok": "Conecte o TikTok."})
+    assert d["redes"]["tiktok"]["sem_canal"] == "Conecte o TikTok." and d["redes"]["instagram"]["sem_canal"] is None

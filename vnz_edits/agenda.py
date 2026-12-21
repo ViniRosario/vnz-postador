@@ -44,9 +44,8 @@ def proximo_horario(rede: str, ocupados: list[datetime], agora: datetime, regras
                 continue
             if any(abs(o - t) < DISTANCIA_POSTS for o in ocupados):
                 continue
-            perto = [x for x in outros if abs(x - t) < DISTANCIA_REDES]
-            if perto:
-                t = max(perto) + EMPURRAO_REDES
+            while perto := [x for x in outros if abs(x - t) < DISTANCIA_REDES]:
+                t = max(perto) + EMPURRAO_REDES  # de novo até não cair em cima de nenhuma outra rede
             return t
     return None
 

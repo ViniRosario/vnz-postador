@@ -20,6 +20,10 @@ def texto_youtube(edit: Edit) -> str:
     return f"{_base(edit)} #shorts"[:5000]
 
 
+def texto_tiktok(edit: Edit) -> str:
+    return _base(edit)[:2200]  # o limite do TikTok com vídeo; o título separado só existe em post de foto
+
+
 def postar(buf, rede: str, edit: Edit, video: Path, quando: datetime | None, cfg: dict) -> dict:
     """Agenda o edit na rede pelo Buffer. Devolve {"id", "dueAt"} do post."""
     if rede == "instagram":
@@ -29,6 +33,9 @@ def postar(buf, rede: str, edit: Edit, video: Path, quando: datetime | None, cfg
         meta = {"youtube": {"title": edit.titulo[:100], "categoryId": cfg["youtube_categoria"], "type": Enum("short"),
                             "madeForKids": False, "notifySubscribers": True}}
         texto = texto_youtube(edit)
+    elif rede == "tiktok":
+        meta = {"tiktok": {"isAiGenerated": False}}
+        texto = texto_tiktok(edit)
     else:
         raise ValueError(f"rede desconhecida: {rede}")
     return buf.criar_post(buf.canal_id(rede), texto, video, meta, quando)

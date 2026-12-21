@@ -83,3 +83,11 @@ def test_redes_ficam_a_5_min_mesmo_com_o_empurrao():
         outro = t0 + timedelta(minutes=minutos)
         t = proximo_horario("youtube", [], AGORA, REGRAS, outros=[outro])
         assert abs(t - outro) >= timedelta(minutes=5), minutos
+
+
+def test_empurrao_nao_cai_em_cima_da_terceira_rede():
+    agora = datetime(2026, 12, 21, 10, 0, tzinfo=FUSO)
+    regras = {**REGRAS, "variacao_min": 0}
+    outros = [datetime(2026, 12, 21, 19, 0, tzinfo=FUSO), datetime(2026, 12, 21, 19, 8, tzinfo=FUSO)]
+    t = proximo_horario("tiktok", [], agora, regras, outros)
+    assert all(abs(t - o) >= timedelta(minutes=5) for o in outros)

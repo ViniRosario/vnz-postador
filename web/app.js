@@ -5,6 +5,7 @@ const CABECALHO = { "X-VnZ-Edits": "1" };
 const REDES = {
   instagram: { sigla: "IG", nome: "Instagram", formato: "Reels" },
   youtube: { sigla: "YT", nome: "YouTube", formato: "Shorts" },
+  tiktok: { sigla: "TT", nome: "TikTok", formato: "" },
 };
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const ORIGEM = {
@@ -166,6 +167,7 @@ function textoDaRede(e, p) {
   if (p.status === "agendado") return `Sai ${brasilia(p.quando).texto}`;
   if (p.status === "enviando") return `Agendando no Buffer pra ${brasilia(p.quando).texto}…`;
   if (p.status === "erro") return `Erro: ${p.erro || "o Buffer recusou"}`;
+  if (p.sem_canal) return `${p.sem_canal} Depois clique em Atualizar agora.`;
   if (e.situacao.codigo === "escrevendo") return "Espera a legenda ficar pronta";
   if (e.situacao.codigo === "esperando") return "Entra na fila quando a espera acabar";
   return "Na fila, esperando um dia livre";
@@ -199,7 +201,7 @@ function linhaRede(e, rede, p) {
   }
   const li = el("li", { class: "rede" },
     el("span", { class: "sigla", title: info.nome, text: info.sigla }),
-    el("span", { class: "rede-info" }, el("span", { text: `${info.nome} ${info.formato}` }), el("br"), status),
+    el("span", { class: "rede-info" }, el("span", { text: `${info.nome} ${info.formato}`.trim() }), el("br"), status),
     botoes,
   );
   if (st.mudando === rede) {
@@ -318,11 +320,11 @@ async function carregarRegras() {
     return;
   }
   const r = st.regras;
-  const redes = r.redes.map((x) => REDES[x]?.nome ?? x).join(" e no ");
+  const redes = r.redes.map((x) => `no ${REDES[x]?.nome ?? x}`).join(", ").replace(/, ([^,]*)$/, " e $1");
   const porDia = r.posts_por_dia === 1 ? "1 post por dia" : `${r.posts_por_dia} posts por dia`;
   $("resumo-regras").textContent =
     `Regras: ${porDia} em cada rede, por volta das ${r.horario_base} (±${r.variacao_min} min sorteados), ` +
-    `no ${redes}. Edit novo espera ${r.carencia_min} min antes de entrar na fila.`;
+    `${redes}. Edit novo espera ${r.carencia_min} min antes de entrar na fila.`;
 }
 
 function abrirRegras() {

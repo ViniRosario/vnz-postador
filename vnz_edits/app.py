@@ -63,12 +63,13 @@ def _chamar(fn, *args):
         raise HTTPException(502, _mensagem(e))
 
 
-def edit_json(e: Edit, cfg: dict, agora: datetime) -> dict:
+def edit_json(e: Edit, cfg: dict, agora: datetime, sem_canal: dict[str, str] | None = None) -> dict:
     codigo, chip = situacao(e, agora, cfg["carencia_min"])
     redes = {}
     for rede in dict.fromkeys([*cfg["redes"], *e.redes]):
         p = e.redes.get(rede) or PostRede()
-        redes[rede] = {"status": p.status, "quando": p.quando, "link": p.link, "erro": p.erro}
+        redes[rede] = {"status": p.status, "quando": p.quando, "link": p.link, "erro": p.erro,
+                       "sem_canal": (sem_canal or {}).get(rede)}
     return {"id": e.id, "titulo": e.titulo, "legenda": e.legenda, "hashtags": e.hashtags,
             "origem_texto": e.origem_texto, "aviso": e.aviso, "situacao": {"codigo": codigo, "texto": chip},
             "redes": redes, "video_url": f"/midia/{quote(e.id, safe='')}"}
@@ -91,7 +92,7 @@ def criar_app(motor, iniciar_laco: bool = True, arq_config: Path = config.ARQ_CO
         return await call_next(request)
 
     def _edit(e: Edit) -> dict:
-        return edit_json(e, motor.cfg_fn(), motor.relogio())
+        return edit_json(e, motor.cfg_fn(), motor.relogio(), motor.sem_canal)
 
     # --- páginas e vídeo ----------------------------------------------------------------------------------------
     app.mount("/web", StaticFiles(directory=WEB), name="web")
@@ -125,7 +126,7 @@ def criar_app(motor, iniciar_laco: bool = True, arq_config: Path = config.ARQ_CO
     @app.get("/api/edits")
     def listar():
         cfg, agora = motor.cfg_fn(), motor.relogio()
-        return [edit_json(e, cfg, agora) for e in reversed(motor.pasta.listar())]
+        return [edit_json(e, cfg, agora, motor.sem_canal) for e in reversed(motor.pasta.listar())]
 
     @app.get("/api/semana")
     def ver_semana():

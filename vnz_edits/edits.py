@@ -23,9 +23,9 @@ log = logging.getLogger(__name__)
 
 RESERVADOS_WINDOWS = {"CON", "PRN", "AUX", "NUL", *(f"COM{n}" for n in range(1, 10)), *(f"LPT{n}" for n in range(1, 10))}
 
-ORDEM_REDES = ("instagram", "youtube")
-NOMES = {"instagram": "Instagram", "youtube": "YouTube"}
-SIGLAS = {"instagram": "IG", "youtube": "YT"}
+ORDEM_REDES = ("instagram", "youtube", "tiktok")
+NOMES = {"instagram": "Instagram", "youtube": "YouTube", "tiktok": "TikTok"}
+SIGLAS = {"instagram": "IG", "youtube": "YT", "tiktok": "TT"}
 DIAS = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
 
 
@@ -233,7 +233,8 @@ def situacao(edit: Edit, agora: datetime, carencia_min: int) -> tuple[str, str]:
     if com_erro:
         return "erro", f"erro no {NOMES[com_erro[0]]}"
     if redes and all(p.status == "publicado" for _, p in redes):
-        return "publicado", "publicado · " + " e ".join(SIGLAS[r] for r, _ in redes)
+        siglas = [SIGLAS[r] for r, _ in redes]
+        return "publicado", "publicado · " + " e ".join([", ".join(siglas[:-1]), siglas[-1]] if siglas[1:] else siglas)
     marcados = ("enviando", "agendado", "publicado")
     if any(p.status in marcados for _, p in redes):
         horas = [_hora(r, p.quando) for r, p in redes if p.quando and p.status in marcados]

@@ -34,8 +34,8 @@ def test_ler_mistura_arquivo_com_padrao(tmp_path):
 
 def test_ler_nao_altera_o_padrao(tmp_path):
     cfg = config.ler(tmp_path / "config.yaml")
-    cfg["redes"].append("tiktok")
-    assert config.PADRAO["redes"] == ["instagram", "youtube"]
+    cfg["redes"].append("outra")
+    assert config.PADRAO["redes"] == ["instagram", "youtube", "tiktok"]
 
 
 def test_salvar_regras_grava_so_regras(tmp_path):
@@ -55,7 +55,7 @@ def test_salvar_regras_mantem_o_resto_do_arquivo(tmp_path):
 
 
 @pytest.mark.parametrize("ruim", [
-    {"horario_base": "25:00"}, {"horario_base": "7h"}, {"redes": []}, {"redes": ["tiktok"]},
+    {"horario_base": "25:00"}, {"horario_base": "7h"}, {"redes": []}, {"redes": ["facebook"]},
     {"posts_por_dia": 0}, {"posts_por_dia": 4}, {"variacao_min": 61}, {"carencia_min": -1},
     {"max_agendados_por_canal": 11}, {"posts_por_dia": "dois"},
 ])

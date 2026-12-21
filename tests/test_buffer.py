@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from vnz_edits import buffer, simulacao
-from vnz_edits.buffer import UPLOAD, Buffer, ErroBuffer
+from vnz_edits.buffer import UPLOAD, Buffer, ErroBuffer, SemCanal, do_ambiente
 from vnz_edits.config import FUSO
 from vnz_edits.simulacao import BufferFalso
 
@@ -97,7 +97,7 @@ def test_canal_id_fixo_achado_e_desconectado():
     with pytest.raises(ErroBuffer, match="desconectado"):
         b2.canal_id("youtube")
     b3 = _buf({"channels": ok({"channels": []})})
-    with pytest.raises(ErroBuffer, match="Nenhum canal de instagram"):
+    with pytest.raises(ErroBuffer, match="Nenhum canal de Instagram"):
         b3.canal_id("instagram")
 
 
@@ -338,3 +338,17 @@ def test_situacao_mostra_a_ultima_queda_e_volta_quando_o_buffer_responde():
     s.caiu = False
     b.posts_do_canal("ig1")
     assert b.situacao() == (True, "Buffer conectado")
+
+
+def test_canal_conectado_depois_e_achado_sem_reabrir_o_app():
+    b = _buf({"channels": ok({"channels": []})})
+    with pytest.raises(SemCanal, match="TikTok"):
+        b.canal_id("tiktok")
+    b.sessao = Sessao({"channels": ok({"channels": [{"id": "tt1", "service": "tiktok", "isDisconnected": False}]})})
+    assert b.canal_id("tiktok") == "tt1"
+
+
+def test_canal_do_tiktok_pode_vir_do_env(monkeypatch):
+    monkeypatch.setenv("MODO_SIMULACAO", "nao")
+    monkeypatch.setenv("BUFFER_CANAL_TIKTOK", "tt9")
+    assert do_ambiente().canal_id("tiktok") == "tt9"

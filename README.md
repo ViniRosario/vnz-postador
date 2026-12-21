@@ -1,8 +1,8 @@
 # VnZ Edits Postador
 
-App local que agenda e posta os edits do canal **VnZ Edits** no Instagram (Reels) e no YouTube (Shorts), pelo
+App local que agenda e posta os edits do canal **VnZ Edits** no Instagram (Reels), no YouTube (Shorts) e no TikTok, pelo
 [Buffer](https://buffer.com). Você exporta o edit do CapCut e dá o título; o Claude Code do PC escreve a legenda e as
-hashtags; o app escolhe um horário livre na semana e agenda nas duas redes. Tudo numa tela só, no navegador.
+hashtags; o app escolhe um horário livre na semana e agenda nas três redes. Tudo numa tela só, no navegador.
 
 ![A tela do app: lista de edits à esquerda, o edit aberto no meio e a semana à direita](docs/tela.jpg)
 
@@ -14,12 +14,13 @@ hashtags; o app escolhe um horário livre na semana e agenda nas duas redes. Tud
   Claude não responder, usa uma legenda-modelo. O título é sempre o seu; o app nunca reescreve.
 - **Espera 30 minutos** antes de agendar, pra você conferir e mudar o texto se quiser.
 - **Agenda sem cara de robô:** 1 post por dia em cada rede, por volta das 19h, com uns minutos sorteados pra mais ou
-  pra menos, e as duas redes nunca no mesmo minuto. Respeita o que você agendou à mão no Buffer.
+  pra menos, e as redes nunca no mesmo minuto. Respeita o que você agendou à mão no Buffer.
 - **Acompanha até sair:** confere no Buffer logo depois do horário e marca "publicado" com o link do post.
 - **Cabe no plano grátis do Buffer:** o app guarda o que leu do Buffer e só pergunta de novo quando precisa
   (edit novo pra agendar, post que passou da hora, semana com mais de 3 horas). Com um edit por dia e a tela aberta
-  o dia todo, são umas 22 requisições por dia; o limite com 2 canais é de 2.000 a cada 30 dias. Se o Buffer pedir
+  o dia todo, são umas 30 requisições por dia; o limite com 3 canais é de 3.000 a cada 30 dias. Se o Buffer pedir
   pra esperar, o app espera, e nada fica marcado como erro por isso.
+- **Falta conectar uma rede?** O app avisa no edit e segue postando nas outras.
 - Texto mudado depois de agendado? O post no Buffer é recriado no mesmo horário com o texto novo. Vídeo reexportado
   com o mesmo título antes de sair? Troca o vídeo e agenda de novo.
 
@@ -27,7 +28,7 @@ hashtags; o app escolhe um horário livre na semana e agenda nas duas redes. Tud
 
 - Windows com **Python 3.12** (`py -3.12`).
 - **Claude Code** instalado e com login feito (o app chama `claude -p`). Sem ele, o app usa a legenda-modelo.
-- Uma **conta do Buffer** com o **Instagram Profissional** e o **YouTube** dos edits conectados, e uma
+- Uma **conta do Buffer** com o **Instagram Profissional**, o **YouTube** e o **TikTok** dos edits conectados, e uma
   **chave de API** (publish.buffer.com → Settings → API → Create a new API key). O plano grátis do Buffer tem 3 canais
   e guarda até 10 posts agendados por canal.
 
@@ -82,7 +83,7 @@ O botão **Atualizar agora** lê o Buffer na hora: use depois de mexer em algo d
 | `vnz_edits/agenda.py` | Escolhe o próximo horário livre por rede e monta a semana. |
 | `vnz_edits/buffer.py` | Cliente da API GraphQL do Buffer: canais, envio do vídeo, criar, ver, listar e apagar posts. |
 | `vnz_edits/simulacao.py` | O Buffer de mentira, usado nos testes e no modo simulação. |
-| `vnz_edits/redes.py` | Texto e detalhes de cada rede (Reels no Instagram; Shorts no YouTube, com título até 100 caracteres). |
+| `vnz_edits/redes.py` | Texto e detalhes de cada rede (Reels no Instagram; Shorts no YouTube, com título até 100 caracteres; TikTok). |
 | `vnz_edits/motor.py` | Junta tudo: o ciclo de cada minuto (varrer, escrever, agendar, conferir) e as ações da tela. |
 | `vnz_edits/app.py` | Servidor local (FastAPI) com as rotas da tela e o laço de fundo. |
 | `web/` | A tela: HTML, CSS e JavaScript puros, sem biblioteca e sem build. |

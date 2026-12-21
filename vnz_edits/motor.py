@@ -17,7 +17,7 @@ from typing import BinaryIO, Callable
 
 from . import config, redes, texto
 from .agenda import proximo_horario
-from .buffer import ErroBuffer, ErroConexao, ErroLimite, PostSumiu
+from .buffer import ErroBuffer, ErroConexao, ErroLimite, PostSumiu, SemCanal
 from .config import FUSO
 from .edits import NOMES, Edit, Pasta, PostRede
 from .texto import HASHTAG, MAX_LEGENDA, Texto
@@ -74,6 +74,7 @@ class Motor:
         self._lido_em: datetime | None = None
         self._falhou_em: datetime | None = None
         self._cheios: set[str] = set()  # redes que bateram no máximo de agendados desde a última leitura
+        self.sem_canal: dict[str, str] = {}  # redes que não estão conectadas no Buffer, com o motivo
 
     # --- laço de fundo ------------------------------------------------------------------------------------------
     def ciclo(self) -> None:
@@ -124,10 +125,11 @@ class Motor:
 
     def _precisa_ler(self, cfg: dict, agora: datetime) -> bool:
         edits = self.pasta.listar()
-        vivos = [p for e in edits for p in e.redes.values()]
+        vivos = [p for e in edits for r, p in e.redes.items() if r not in self.sem_canal]
         if any(p.status == "enviando" for p in vivos):
             return True  # um envio ficou sem resposta: só a leitura diz se o post foi criado
-        prontas = [r for r in self._prontas(edits, cfg, agora) if r not in self._cheios]
+        todas = self._prontas(edits, cfg, agora)
+        prontas = [r for r in todas if r not in self._cheios and r not in self.sem_canal]
         venceu = [_quando(p.quando) + FOLGA_SAIR for p in vivos
                   if p.status == "agendado" and p.quando and _quando(p.quando) + FOLGA_SAIR <= agora]
         if self._lido_em is None:
@@ -135,6 +137,8 @@ class Motor:
         if self._posts is not None and any(r not in self._posts for r in prontas):
             return True  # rede ligada nas regras depois da última leitura
         idade = agora - self._lido_em
+        if self.sem_canal and idade >= INTERVALO_SEMANA:
+            return True  # vê de vez em quando se a rede que faltava foi conectada
         if prontas and idade >= INTERVALO_AGENDAR:
             return True
         if any(self._lido_em < v for v in venceu):
@@ -156,13 +160,21 @@ class Motor:
                 for p in e.redes.values():
                     if p.status in ("agendado", "enviando") and p.quando:
                         desde = min(desde, _quando(p.quando) - TOLERANCIA_ENVIO)
+            posts, sem_canal = {}, {}
             try:
-                posts = {r: self.buf.posts_do_canal(self.buf.canal_id(r), desde) for r in cfg["redes"]}
+                for r in cfg["redes"]:
+                    try:
+                        posts[r] = self.buf.posts_do_canal(self.buf.canal_id(r), desde)
+                    except SemCanal as e:  # essa rede fica de fora; as outras seguem
+                        sem_canal[r] = str(e)
             except ErroBuffer:
                 self._falhou_em = agora
                 raise
             self._posts, self._lido_em, self._falhou_em, self._cheios = posts, agora, None, set()
+            self.sem_canal = sem_canal
             self._aplicar_leitura(edits, agora)
+            if not posts:
+                raise SemCanal(" ".join(sem_canal.values()))
 
     def _aplicar_leitura(self, edits: list[Edit], agora: datetime) -> None:
         donos = {p.post_id for e in edits for p in e.redes.values() if p.post_id}

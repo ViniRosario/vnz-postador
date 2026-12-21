@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from vnz_edits import config, edits
+from vnz_edits.buffer import ErroBuffer
 from vnz_edits.config import FUSO
 from vnz_edits.edits import situacao
 from vnz_edits.motor import Motor
@@ -29,7 +30,8 @@ class Relogio:
 def amb(tmp_path):
     rel = Relogio()
     buf = BufferFalso(relogio=rel)
-    cfg = {**copy.deepcopy(config.PADRAO), "pasta_prontos": str(tmp_path / "Prontos")}
+    cfg = {**copy.deepcopy(config.PADRAO), "pasta_prontos": str(tmp_path / "Prontos"),
+           "redes": ["instagram", "youtube"]}  # os testes do TikTok ligam a terceira
     a = SimpleNamespace(rel=rel, buf=buf, cfg=cfg, escritos=[],
                         texto=Texto("legenda boa", ["#a", "#b", "#c", "#d"], "claude"))
     solto = tmp_path / "solto.mp4"
@@ -458,3 +460,60 @@ def test_video_reexportado_na_pasta_depois_de_sair_numa_rede_posta_a_outra(amb):
     assert e.redes["youtube"].status == "agendado" and e.redes["youtube"].post_id != yt_antigo
     assert sum(1 for p in amb.buf.posts.values() if p["canal"] == "canal-instagram") == 1
     assert situacao(e, amb.rel(), 30)[0] == "agendado"
+
+
+# --- TikTok -----------------------------------------------------------------------------------------------------
+TRES = ["instagram", "youtube", "tiktok"]
+
+
+def test_agenda_nas_tres_redes_em_minutos_diferentes(amb):
+    amb.cfg["redes"] = TRES
+    e = _novo(amb)
+    assert {r: p.status for r, p in e.redes.items()} == dict.fromkeys(TRES, "agendado")
+    horas = sorted(_q(p.quando) for p in e.redes.values())
+    assert all(b - a >= timedelta(minutes=5) for a, b in zip(horas, horas[1:]))
+
+
+def test_tiktok_sem_conectar_no_buffer_nao_segura_as_outras_redes(amb):
+    amb.cfg["redes"] = TRES
+    amb.buf.sem_canal = {"tiktok"}
+    e = _novo(amb)
+    assert e.redes["instagram"].status == e.redes["youtube"].status == "agendado"
+    assert "tiktok" not in e.redes and "tiktok" in amb.m.sem_canal
+    assert {i["rede"] for i in amb.m.itens_semana()} == {"instagram", "youtube"}
+    amb.buf.sem_canal = set()  # o Vini conectou e clicou em Atualizar agora
+    amb.rel.passa(minutes=2)
+    amb.m.atualizar_status()
+    amb.m.ciclo()
+    assert _carregar(amb, e.id).redes["tiktok"].status == "agendado" and amb.m.sem_canal == {}
+
+
+def test_nenhuma_rede_conectada_avisa(amb):
+    amb.buf.sem_canal = set(TRES)
+    with pytest.raises(ErroBuffer, match="Nenhum canal"):
+        amb.m.sincronizar(forcar=True)
+
+
+@pytest.mark.parametrize("fora, maximo", [(set(), 45), ({"tiktok"}, 45)])
+def test_tres_redes_cabem_no_limite_do_buffer(amb, fora, maximo):
+    amb.cfg["redes"] = TRES
+    amb.buf.sem_canal = fora
+    _novo(amb)
+    amb.buf.chamadas = 0
+    for _ in range(24 * 60):
+        amb.rel.passa(minutes=1)
+        amb.m.ciclo()
+        amb.m.itens_semana()
+    assert amb.buf.chamadas <= maximo
+
+
+def test_envio_sem_resposta_em_canal_desconectado_nao_le_sem_parar(amb):
+    e = _novo(amb)
+    e.redes["youtube"] = edits.PostRede(status="enviando", quando=(amb.rel() + timedelta(days=1)).isoformat())
+    amb.m.pasta.salvar(e)
+    amb.buf.sem_canal = {"youtube"}
+    amb.buf.chamadas = 0
+    for _ in range(60):
+        amb.rel.passa(minutes=1)
+        amb.m.ciclo()
+    assert amb.buf.chamadas <= 6

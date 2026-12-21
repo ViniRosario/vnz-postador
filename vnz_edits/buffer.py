@@ -16,6 +16,7 @@ from pathlib import Path
 import requests
 
 from . import config
+from .edits import NOMES
 
 API = "https://api.buffer.com"
 UPLOAD = "https://uploads.buffer.com/uploads"
@@ -35,6 +36,10 @@ class ErroLimite(ErroBuffer):
 
 class ErroConexao(ErroBuffer):
     """Sem resposta do Buffer (internet, tempo esgotado, erro 5xx): não dá pra saber se o pedido foi feito."""
+
+
+class SemCanal(ErroBuffer):
+    """A rede não está conectada no Buffer. As outras redes seguem normais."""
 
 
 class PostSumiu(ErroBuffer):
@@ -177,15 +182,17 @@ class Buffer:
                  "{ id name displayName service isQueuePaused isDisconnected } }")
             self._canais = self.gql(q)["channels"]
         achados = [c for c in self._canais if str(c.get("service", "")).lower() == rede]
+        if not achados or achados[0].get("isDisconnected"):
+            self._canais = None  # pergunta de novo da próxima vez: o Vini pode ter conectado
         if not achados:
-            raise ErroBuffer(f"Nenhum canal de {rede} conectado no Buffer. Conecte em publish.buffer.com.")
+            raise SemCanal(f"Nenhum canal de {NOMES[rede]} conectado no Buffer. Conecte em publish.buffer.com.")
         if achados[0].get("isDisconnected"):
-            raise ErroBuffer(f"O canal de {rede} está desconectado no Buffer: reconecte em publish.buffer.com.")
+            raise SemCanal(f"O canal de {NOMES[rede]} está desconectado no Buffer: reconecte em publish.buffer.com.")
         return achados[0]["id"]
 
     # --- vídeo e posts ------------------------------------------------------------------------------------------
     def enviar_video(self, caminho: Path) -> str:
-        """Sobe o .mp4 pro Buffer uma vez por arquivo (mesmo postando nas duas redes) e devolve o id do asset."""
+        """Sobe o .mp4 pro Buffer uma vez por arquivo (mesmo postando em várias redes) e devolve o id do asset."""
         caminho = Path(caminho)
         st = caminho.stat()
         chave = (str(caminho), st.st_mtime)
@@ -288,4 +295,5 @@ def do_ambiente():
         return BufferFalso(arquivo=config.RAIZ / "simulacao.json")
     return Buffer(os.getenv("BUFFER_ACCESS_TOKEN", ""), os.getenv("BUFFER_ORGANIZATION_ID", "").strip() or None,
                   {"instagram": os.getenv("BUFFER_CANAL_INSTAGRAM", "").strip(),
-                   "youtube": os.getenv("BUFFER_CANAL_YOUTUBE", "").strip()})
+                   "youtube": os.getenv("BUFFER_CANAL_YOUTUBE", "").strip(),
+                   "tiktok": os.getenv("BUFFER_CANAL_TIKTOK", "").strip()})
