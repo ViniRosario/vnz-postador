@@ -1,0 +1,37 @@
+# Copie para config.yaml (fica fora do Git) e ajuste. As regras também mudam pela tela, no botão "Regras".
+
+# Pasta onde ficam os edits prontos (o que você envia pela tela vai pra cá; dá pra exportar direto do CapCut pra ela)
+pasta_prontos: C:\Users\vinic\OneDrive\Documentos\VnZ Edits\Prontos
+
+# Redes onde postar: instagram, youtube
+redes: [instagram, youtube]
+
+# Quantos posts por dia em cada rede (1 a 3)
+posts_por_dia: 1
+
+# Horário-base do post (HH:MM, horário de Brasília)
+horario_base: "19:00"
+
+# Variação sorteada em minutos pra mais ou pra menos, por rede (0 a 60)
+variacao_min: 20
+
+# Minutos que um edit novo espera antes de entrar na fila (dá tempo de conferir o texto)
+carencia_min: 30
+
+# Máximo de posts agendados por canal no Buffer (o plano grátis guarda 10)
+max_agendados_por_canal: 10
+
+# O que o Claude sabe sobre o canal na hora de escrever a legenda
+descricao_canal: "Canal VnZ Edits: edits curtos e verticais de streamers, principalmente o Coringa (LOUD), com funk e momentos de resenha."
+
+# Legenda de reserva quando o Claude Code não responde ({titulo} vira o título do edit)
+legenda_modelo: "{titulo} 🔥 qual parte você mais curtiu?"
+
+# Hashtags de reserva (4 ou 5)
+hashtags_padrao: ["#edit", "#edits", "#coringa", "#loudcoringa", "#vnzedits"]
+
+# Categoria do YouTube (24 = Entretenimento, 20 = Jogos)
+youtube_categoria: "24"
+
+# Porta do app no navegador (http://127.0.0.1:8766)
+porta: 8766

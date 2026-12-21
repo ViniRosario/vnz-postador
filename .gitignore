@@ -1,0 +1,23 @@
+# segredos
+.env
+*.env
+!.env.example
+
+# configuração pessoal (modelo: config.example.yaml) e dados do modo simulação
+config.yaml
+simulacao.json
+
+# vídeos ficam fora do repositório
+*.mp4
+*.mov
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# rascunhos e controle do Claude Code
+.superpowers/
+.claude/settings.local.json
+*.log

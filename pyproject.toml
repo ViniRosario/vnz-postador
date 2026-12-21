@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# O Starlette avisa que o TestClient vai trocar de httpx pra httpx2; não afeta o app.
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]

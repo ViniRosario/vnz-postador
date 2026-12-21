@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VnZ Edits</title>
+  <link rel="icon" href="/web/logo.png">
+  <link rel="stylesheet" href="/web/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <img class="logo" src="/web/logo.png" alt="" width="40" height="40">
+    <h1>VnZ Edits</h1>
+    <div class="conexoes" id="conexoes" aria-live="polite"></div>
+    <span class="simulacao" id="simulacao" hidden>Modo simulação: nada é postado de verdade</span>
+    <div class="topo-acoes">
+      <button type="button" class="btn" id="btn-atualizar">Atualizar agora</button>
+      <button type="button" class="btn" id="btn-regras">Regras</button>
+    </div>
+  </header>
+  <p class="faixa-erro" id="erro-ciclo" role="alert" hidden></p>
+
+  <main class="grade">
+    <section class="coluna esquerda" aria-labelledby="titulo-enviar">
+      <h2 id="titulo-enviar">Enviar edit</h2>
+      <form class="soltar" id="form-enviar">
+        <div class="soltar-alvo" id="alvo">
+          <p class="soltar-grande">Solte o vídeo aqui</p>
+          <p class="soltar-dica">ou <label class="btn" for="arquivo">Escolher no PC</label> · só .mp4</p>
+          <input type="file" id="arquivo" accept=".mp4,video/mp4" hidden>
+        </div>
+        <div class="soltar-arquivo" id="escolhido" hidden>
+          <p class="soltar-nome" id="nome-arquivo"></p>
+          <label class="campo">
+            <span>Título (o seu, vai no YouTube)</span>
+            <input type="text" id="titulo-novo" maxlength="100" autocomplete="off">
+          </label>
+          <progress id="progresso" max="100" value="0" hidden></progress>
+          <div class="linha-botoes">
+            <button type="submit" class="btn pri" id="btn-enviar">Enviar</button>
+            <button type="button" class="btn" id="btn-cancelar-envio">Cancelar</button>
+          </div>
+        </div>
+        <p class="msg-erro" id="erro-envio" role="alert" hidden></p>
+      </form>
+
+      <h2>Edits</h2>
+      <ul class="lista" id="lista"></ul>
+      <p class="vazio" id="lista-vazia" hidden>Nenhum edit ainda. Solte um vídeo acima ou exporte direto pra pasta Prontos.</p>
+    </section>
+
+    <section class="coluna meio" id="detalhe" aria-live="polite">
+      <div class="nada-aberto" id="nada-aberto">
+        <p>Escolha um edit na lista pra ver o vídeo, conferir o texto e o horário.</p>
+      </div>
+      <article class="aberto" id="aberto" hidden>
+        <div class="aberto-corpo">
+          <video class="player" id="player" controls preload="metadata" playsinline></video>
+          <form class="texto" id="form-texto">
+            <label class="campo">
+              <span>Título</span>
+              <input type="text" id="campo-titulo" maxlength="100" autocomplete="off" required>
+            </label>
+            <label class="campo">
+              <span>Legenda <em id="origem"></em></span>
+              <textarea id="campo-legenda" rows="3" maxlength="150" required></textarea>
+              <small class="contador" id="contador"></small>
+            </label>
+            <label class="campo">
+              <span>Hashtags (4 ou 5, separadas por espaço)</span>
+              <input type="text" id="campo-hashtags" autocomplete="off" class="tags">
+            </label>
+            <div class="linha-botoes">
+              <button type="submit" class="btn pri" id="btn-salvar">Salvar texto</button>
+              <button type="button" class="btn" id="btn-reescrever">Escrever de novo</button>
+            </div>
+          </form>
+        </div>
+        <h2>Onde e quando sai</h2>
+        <ul class="redes" id="redes"></ul>
+        <div class="linha-botoes fim">
+          <button type="button" class="btn" id="btn-postar-agora">Postar agora</button>
+          <button type="button" class="btn perigo" id="btn-descartar">Descartar</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="coluna direita" aria-labelledby="titulo-semana">
+      <h2 id="titulo-semana">Semana</h2>
+      <ol class="semana" id="semana"></ol>
+      <p class="resumo-regras" id="resumo-regras"></p>
+    </section>
+  </main>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="dialogo-regras">
+    <form method="dialog" id="form-regras">
+      <h2>Regras de postagem</h2>
+      <fieldset class="campo">
+        <legend>Postar no</legend>
+        <label class="marcar"><input type="checkbox" name="redes" value="instagram"> Instagram (Reels)</label>
+        <label class="marcar"><input type="checkbox" name="redes" value="youtube"> YouTube (Shorts)</label>
+      </fieldset>
+      <label class="campo"><span>Posts por dia em cada rede (1 a 3)</span>
+        <input type="number" name="posts_por_dia" min="1" max="3" required></label>
+      <label class="campo"><span>Horário principal</span>
+        <input type="time" name="horario_base" required></label>
+      <label class="campo"><span>Variação sorteada, em minutos pra mais ou pra menos (0 a 60)</span>
+        <input type="number" name="variacao_min" min="0" max="60" required></label>
+      <label class="campo"><span>Espera antes de entrar na fila, em minutos (0 a 240)</span>
+        <input type="number" name="carencia_min" min="0" max="240" required></label>
+      <label class="campo"><span>Máximo de posts agendados por canal no Buffer (1 a 10)</span>
+        <input type="number" name="max_agendados_por_canal" min="1" max="10" required></label>
+      <p class="msg-erro" id="erro-regras" role="alert" hidden></p>
+      <div class="linha-botoes">
+        <button type="submit" class="btn pri" value="salvar" id="btn-salvar-regras">Salvar regras</button>
+        <button type="button" class="btn" id="btn-fechar-regras">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/web/app.js"></script>
+</body>
+</html>
