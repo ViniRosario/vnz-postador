@@ -89,7 +89,10 @@ def criar_app(motor, iniciar_laco: bool = True, arq_config: Path = config.ARQ_CO
             return JSONResponse({"detail": "Pedido recusado."}, status_code=403)
         if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get(CABECALHO) != "1":
             return JSONResponse({"detail": "Pedido recusado."}, status_code=403)
-        return await call_next(request)
+        resposta = await call_next(request)
+        if request.url.path == "/" or request.url.path.startswith("/web/"):
+            resposta.headers["Cache-Control"] = "no-cache"  # senão a tela antiga continua depois de atualizar o app
+        return resposta
 
     def _edit(e: Edit) -> dict:
         return edit_json(e, motor.cfg_fn(), motor.relogio(), motor.sem_canal)

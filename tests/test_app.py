@@ -200,3 +200,8 @@ def test_edit_mostra_rede_sem_canal_no_buffer(amb):
     e = Edit(id="x", titulo="x", criado_em="2026-12-21T15:00:00-03:00", video_mtime=0.0, origem_texto="claude")
     d = edit_json(e, {"redes": ["instagram", "tiktok"], "carencia_min": 30}, config.agora(), {"tiktok": "Conecte o TikTok."})
     assert d["redes"]["tiktok"]["sem_canal"] == "Conecte o TikTok." and d["redes"]["instagram"]["sem_canal"] is None
+
+
+def test_navegador_sempre_confere_se_a_tela_mudou(amb):
+    for url in ("/", "/web/app.js", "/web/estilo.css"):
+        assert amb.cli.get(url).headers.get("cache-control") == "no-cache", url
