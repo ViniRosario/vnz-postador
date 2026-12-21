@@ -440,3 +440,21 @@ def test_buffer_fora_do_ar_nao_vira_uma_chamada_por_minuto(amb):
         amb.rel.passa(minutes=1)
         amb.m.ciclo()
     assert amb.buf.chamadas <= 30  # no máximo uma leitura (2 canais) a cada 5 min
+
+
+def test_video_reexportado_na_pasta_depois_de_sair_numa_rede_posta_a_outra(amb):
+    e = _novo(amb)
+    amb.m.mudar_horario(e.id, "instagram", amb.rel() + timedelta(minutes=10))
+    amb.rel.passa(minutes=16)
+    amb.m.ciclo()
+    assert _carregar(amb, e.id).redes["instagram"].status == "publicado"
+    yt_antigo = _carregar(amb, e.id).redes["youtube"].post_id
+    video = amb.m.pasta.video(e.id)
+    video.write_bytes(b"video corrigido")
+    os.utime(video, (amb.rel().timestamp() - 60,) * 2)
+    amb.m.ciclo()
+    e = _carregar(amb, e.id)
+    assert e.aviso is None and e.redes["instagram"].status == "publicado"
+    assert e.redes["youtube"].status == "agendado" and e.redes["youtube"].post_id != yt_antigo
+    assert sum(1 for p in amb.buf.posts.values() if p["canal"] == "canal-instagram") == 1
+    assert situacao(e, amb.rel(), 30)[0] == "agendado"

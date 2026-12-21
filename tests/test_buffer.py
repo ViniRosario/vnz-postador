@@ -311,3 +311,30 @@ def test_posts_do_canal_pede_todos_os_status_e_traz_link_e_erro():
     q = b.sessao.consultas()[0]
     assert "status: [draft, error, needs_approval, scheduled, sending, sent]" in q
     assert "externalLink" in q and "error { message }" in q
+
+
+def test_situacao_com_organizacao_no_env_confere_a_chave_uma_vez():
+    b = _buf({"account": Resposta(401)})  # organização já vem do .env
+    ok, txt = b.situacao()
+    assert not ok and "chave" in txt
+    b.situacao()
+    assert len(b.sessao.chamadas) == 1  # não fica perguntando a cada atualização da tela
+
+
+def test_situacao_mostra_a_ultima_queda_e_volta_quando_o_buffer_responde():
+    import requests
+
+    class Instavel(Sessao):
+        caiu = True
+
+        def post(self, url, **kw):
+            if self.caiu:
+                raise requests.ConnectionError("sem rede")
+            return super().post(url, **kw)
+    s = Instavel({"account": ok({"account": {"organizations": [{"id": "org1"}]}}),
+                  "posts(": ok({"posts": {"edges": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}})})
+    b = Buffer("tok", organizacao_id="org1", sessao=s)
+    assert b.situacao()[0] is False and "conexão" in b.situacao()[1]
+    s.caiu = False
+    b.posts_do_canal("ig1")
+    assert b.situacao() == (True, "Buffer conectado")

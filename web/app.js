@@ -194,7 +194,7 @@ function linhaRede(e, rede, p) {
       onclick: () => {
         st.mudando = st.mudando === rede ? null : rede;
         st.mudandoValor = horarioPadrao(p);
-        desenharAberto();
+        desenharRedes(editAberto());
       } }));
   }
   const li = el("li", { class: "rede" },
@@ -215,7 +215,7 @@ function linhaRede(e, rede, p) {
           await atualizarTela();
         }) }),
       el("button", { type: "button", class: "btn", text: "Cancelar",
-        onclick: () => { st.mudando = null; desenharAberto(); } }),
+        onclick: () => { st.mudando = null; desenharRedes(editAberto()); } }),
     ));
   }
   return li;
@@ -254,6 +254,13 @@ function desenharAberto() {
   }
   const todasSairam = Object.values(e.redes).every((p) => p.status === "publicado");
   $("btn-postar-agora").disabled = escrevendo || todasSairam || !!e.aviso;
+  // Com o campo de horário aberto, a atualização automática (a cada 15 s) não redesenha as redes:
+  // redesenhar recria o campo e fecha a escolha no meio. Salvar, Cancelar ou abrir outro edit redesenham.
+  if (!st.mudando || !$("redes").querySelector(".mudar")) desenharRedes(e);
+}
+
+function desenharRedes(e) {
+  if (!e) return;
   $("redes").replaceChildren(...Object.entries(e.redes).map(([rede, p]) => linhaRede(e, rede, p)));
 }
 
@@ -439,6 +446,12 @@ async function atualizarTela() {
 
 // --- ligações ------------------------------------------------------------------------------------------------
 function ligar() {
+  // Fechar ou recarregar a aba com texto não salvo: o navegador pergunta antes.
+  window.addEventListener("beforeunload", (ev) => {
+    if (!st.sujo) return;
+    ev.preventDefault();
+    ev.returnValue = "";
+  });
   const alvo = $("alvo");
   $("arquivo").addEventListener("change", (ev) => escolher(ev.target.files[0]));
   alvo.addEventListener("dragover", (ev) => { ev.preventDefault(); alvo.classList.add("por-cima"); });

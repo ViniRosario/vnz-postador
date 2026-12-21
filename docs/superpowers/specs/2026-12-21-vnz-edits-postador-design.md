@@ -51,7 +51,7 @@ de relance ele vê a semana e sabe se faltam edits pros próximos dias.
 - O Buffer publica no horário mesmo com o PC desligado; mas **pegar edit novo, chamar o Claude e agendar só acontece
   com o app aberto**.
 - Repositório público: segredos só no `.env` (fora do Git), com modelo `.env.example`.
-- Pasta do projeto: `C:\Users\vinic\OneDrive\Documentos\VnZ Edits\vnz-edits-postador` (ainda sem Git).
+- Pasta do projeto: `%USERPROFILE%\OneDrive\Documentos\VnZ Edits\vnz-edits-postador` (ainda sem Git).
 - **Passo manual do Vini antes de testar de verdade:** ter a conta do Buffer dos edits com o Instagram (Profissional)
   e o YouTube do VnZ Edits conectados e criar a chave de API dela. Enquanto isso não existir, tudo é construído e
   testado com redes falsas.
@@ -84,7 +84,7 @@ de relance ele vê a semana e sabe se faltam edits pros próximos dias.
 - **Pela interface (principal):** área "Enviar edit" no topo da lista: soltar o vídeo (arrastar) ou "Escolher no PC";
   aparece o arquivo com barra de envio e um campo **Título** (vem preenchido com o nome do arquivo, o Vini corrige);
   botão **Enviar**. O vídeo é gravado na pasta de prontos.
-- **Pela pasta (alternativa):** exportar do CapCut direto pra `C:\Users\vinic\OneDrive\Documentos\VnZ Edits\Prontos`.
+- **Pela pasta (alternativa):** exportar do CapCut direto pra `%USERPROFILE%\OneDrive\Documentos\VnZ Edits\Prontos`.
   O título é o nome do arquivo sem extensão. *(Pasta e caminho: proposta minha.)* A pasta ainda não existe: o app
   cria na primeira vez.
 - **Mesmo arquivo de novo** *(decisão minha)*: se chegar um vídeo com o mesmo título de um edit que ainda não foi
@@ -158,7 +158,7 @@ Rascunhos aprovados: `.superpowers/brainstorm/1790-1797872501/content/tela-unica
   `vnz-clipper\tests\test_postagem.py`).
 
 ## 6. Referências no projeto dos cortes (pra adaptar, não importar)
-Raiz: `C:\Users\vinic\OneDrive\Documentos\VnZ Cortes\vnz-clipper`
+Raiz: `%USERPROFILE%\OneDrive\Documentos\VnZ Cortes\vnz-clipper`
 - `postador/vnz_postador/buffer.py`: cliente GraphQL do Buffer (organização, canais, upload do vídeo, `createPost`
   agendado, `ver_post`).
 - `postador/vnz_postador/redes/instagram_buffer.py` e `youtube_buffer.py`: metadados de Reel/Short; interface

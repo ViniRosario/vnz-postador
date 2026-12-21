@@ -18,9 +18,10 @@ from typing import BinaryIO
 LIMITE_BYTES = 100 * 1024 * 1024
 ESPERA_ESTAVEL_S = 20
 AVISO_GRANDE = "Vídeo maior que 100 MB: exporte com tamanho menor."
-AVISO_JA_PUBLICADO = "Esse edit já foi publicado: o arquivo novo foi ignorado."
 
 log = logging.getLogger(__name__)
+
+RESERVADOS_WINDOWS = {"CON", "PRN", "AUX", "NUL", *(f"COM{n}" for n in range(1, 10)), *(f"LPT{n}" for n in range(1, 10))}
 
 ORDEM_REDES = ("instagram", "youtube")
 NOMES = {"instagram": "Instagram", "youtube": "YouTube"}
@@ -69,6 +70,8 @@ def nome_seguro(titulo: str) -> str:
     nome = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", titulo)
     nome = re.sub(r"\s+", " ", nome).strip(" .")
     nome = nome[:80].strip(" .")
+    if nome.split(".")[0].strip().upper() in RESERVADOS_WINDOWS:
+        nome = "_" + nome  # "NUL", "CON"…: o Windows não aceita como nome de arquivo
     return nome or "edit"
 
 
@@ -185,11 +188,13 @@ class Pasta:
             if edit.video_mtime == mtime:
                 continue
             edit.video_mtime = mtime
-            if edit.publicado_em_alguma():
-                edit.aviso = AVISO_JA_PUBLICADO
-            else:
-                edit.video_trocado = True
-                edit.aviso = _aviso_tamanho(video)
+            if edit.redes and all(p.status == "publicado" for p in edit.redes.values()):
+                log.info("%s já saiu em todas as redes: o vídeo novo não vai ser postado.", edit.id)
+                self.salvar(edit)
+                continue
+            # Se já saiu numa rede, ela fica como está; as que faltam saem com o vídeo novo.
+            edit.video_trocado = True
+            edit.aviso = _aviso_tamanho(video)
             self.salvar(edit)
             mudou.append(edit)
         return mudou

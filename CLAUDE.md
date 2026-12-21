@@ -24,7 +24,7 @@ O dono é o Vini; fale com ele em português do Brasil, simples e direto.
 - O título é do Vini: o app nunca reescreve o título.
 - Nenhum teste fala com o Buffer ou com o Claude Code de verdade (use `BufferFalso` e escritor falso).
 - Segredos só no `.env`. Nunca commitar `.env`, `config.yaml`, vídeos, `simulacao.json`, `*.log`, `.superpowers/`, `.venv/`.
-- Não alterar nada em `C:\Users\vinic\OneDrive\Documentos\VnZ Cortes\` (outro projeto; só ler).
+- Não alterar nada na pasta `VnZ Cortes` (ao lado de `VnZ Edits`; outro projeto, só ler).
 - Nunca mexer nos vídeos originais em `VnZ Edits\Projetos`; pra testar, use uma cópia.
 - O plano grátis do Buffer dá ~66 requisições por dia: nada de chamar o Buffer em laço ou a cada pedido da tela.
   Use a leitura guardada no motor (`sincronizar`), e antes de apagar ou trocar um post confira se ele já saiu.

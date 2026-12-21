@@ -6,14 +6,19 @@ import yaml
 from vnz_edits import config
 
 
+# A pasta dos prontos depende de onde o projeto está em cada PC: no modelo ela só aparece comentada.
+SO_NO_COMENTARIO = {"pasta_prontos"}
+
+
 def test_modelo_tem_as_mesmas_chaves_do_padrao():
-    exemplo = yaml.safe_load((config.RAIZ / "config.example.yaml").read_text(encoding="utf-8"))
-    assert set(exemplo) == set(config.PADRAO)
+    texto = (config.RAIZ / "config.example.yaml").read_text(encoding="utf-8")
+    assert set(yaml.safe_load(texto)) == set(config.PADRAO) - SO_NO_COMENTARIO
+    assert all(f"# {k}:" in texto for k in SO_NO_COMENTARIO)
 
 
 def test_modelo_tem_os_mesmos_valores_do_padrao():
     exemplo = yaml.safe_load((config.RAIZ / "config.example.yaml").read_text(encoding="utf-8"))
-    assert exemplo == config.PADRAO
+    assert exemplo == {k: v for k, v in config.PADRAO.items() if k not in SO_NO_COMENTARIO}
 
 
 def test_ler_sem_arquivo_devolve_padrao(tmp_path):
@@ -61,3 +66,9 @@ def test_salvar_regras_recusa_invalido(tmp_path, ruim):
 
 def test_agora_usa_horario_de_brasilia():
     assert config.agora().utcoffset() == timedelta(hours=-3)
+
+
+def test_pasta_padrao_e_a_prontos_ao_lado_do_projeto_sem_caminho_pessoal():
+    assert config.PADRAO["pasta_prontos"] == str(config.RAIZ.parent / "Prontos")
+    for arq in ("vnz_edits/config.py", "config.example.yaml", "CLAUDE.md", "README.md"):
+        assert "\\users\\" not in (config.RAIZ / arq).read_text(encoding="utf-8").lower(), arq

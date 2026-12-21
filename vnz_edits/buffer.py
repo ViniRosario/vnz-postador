@@ -21,6 +21,7 @@ API = "https://api.buffer.com"
 UPLOAD = "https://uploads.buffer.com/uploads"
 LIMITE_BYTES = 100 * 1024 * 1024
 SEM_CHAVE = "Falta BUFFER_ACCESS_TOKEN no .env (Buffer → Settings → API → Create a new API key)."
+CHAVE_RECUSADA = "O Buffer recusou a chave (401). Confira o BUFFER_ACCESS_TOKEN no .env."
 POR_PAGINA = 100
 
 
@@ -91,6 +92,8 @@ class Buffer:
         self._canais: list[dict] | None = None
         self._assets: dict[tuple[str, float], str] = {}
         self._pausa_ate = 0.0
+        self._conferido = False         # o Buffer já respondeu alguma vez com esta chave
+        self._queda: str | None = None  # o que deu errado na última chamada (some quando uma der certo)
 
     def _limite(self, r) -> ErroLimite:
         try:
@@ -108,11 +111,19 @@ class Buffer:
         try:
             r = self.sessao.post(url, **kw)
         except requests.RequestException as e:
-            raise ErroConexao(f"Sem conexão com o Buffer ({type(e).__name__}).") from e
+            self._queda = f"Sem conexão com o Buffer ({type(e).__name__})."
+            raise ErroConexao(self._queda) from e
         if r.status_code == 429:
-            raise self._limite(r)
+            erro = self._limite(r)
+            self._queda = str(erro)
+            raise erro
         if r.status_code >= 500:
-            raise ErroConexao(f"O Buffer está fora do ar agora (erro {r.status_code}).")
+            self._queda = f"O Buffer está fora do ar agora (erro {r.status_code})."
+            raise ErroConexao(self._queda)
+        if r.status_code == 401:
+            self._queda = CHAVE_RECUSADA
+        else:
+            self._queda, self._conferido = None, True
         return r
 
     # --- base ---------------------------------------------------------------------------------------------------
@@ -125,7 +136,7 @@ class Buffer:
         r = self._enviar(API, json={"query": consulta}, timeout=60,
                          headers={**self._cabecalho(), "Content-Type": "application/json"})
         if r.status_code == 401:
-            raise ErroBuffer("O Buffer recusou a chave (401). Confira o BUFFER_ACCESS_TOKEN no .env.")
+            raise ErroBuffer(CHAVE_RECUSADA)
         r.raise_for_status()
         corpo = r.json()
         if corpo.get("errors"):
@@ -141,13 +152,21 @@ class Buffer:
         return self._org
 
     def situacao(self) -> tuple[bool, str]:
-        try:
-            self.organizacao_id()
-            return True, "Buffer conectado"
-        except ErroBuffer as e:
-            return False, str(e)
-        except Exception as e:  # sem internet, DNS, timeout…
-            return False, f"Sem conexão com o Buffer ({type(e).__name__})."
+        """Pro topo da tela. Confere a chave uma vez; depois só repete o resultado da última chamada."""
+        if not self.token:
+            return False, SEM_CHAVE
+        if not self._conferido and self._queda is None:
+            try:
+                orgs = self.gql("query { account { organizations { id name } } }")["account"]["organizations"]
+                if not self._org and orgs:
+                    self._org = orgs[0]["id"]
+            except ErroBuffer as e:
+                return False, str(e)
+            except Exception as e:  # resposta estranha
+                return False, f"Sem conexão com o Buffer ({type(e).__name__})."
+        if self._queda:
+            return False, self._queda
+        return True, "Buffer conectado"
 
     # --- canais -------------------------------------------------------------------------------------------------
     def canal_id(self, rede: str) -> str:

@@ -12,13 +12,13 @@
 
 ## Global Constraints
 
-- Raiz do projeto: `C:\Users\vinic\OneDrive\Documentos\VnZ Edits\vnz-edits-postador`. Python 3.12 (`py -3.12`). Ambiente em `.venv`.
+- Raiz do projeto: `%USERPROFILE%\OneDrive\Documentos\VnZ Edits\vnz-edits-postador`. Python 3.12 (`py -3.12`). Ambiente em `.venv`.
 - Dependências: `fastapi`, `uvicorn[standard]`, `python-multipart`, `requests`, `python-dotenv`, `pyyaml` (`requirements.txt`); `pytest`, `httpx` (`requirements-dev.txt`). Nada além disso.
 - Código, nomes, mensagens, interface e README em português do Brasil.
 - Fuso fixo: horário de Brasília, `UTC−3` (`config.FUSO`). Todo `datetime` é com fuso.
 - Nenhum teste fala com o Buffer nem com o Claude Code de verdade.
 - Segredos só no `.env` (modelo `.env.example`). Nunca commitar `.env`, `config.yaml`, vídeos, `simulacao.json`, `.superpowers/`, `.venv/`.
-- Não alterar nada em `C:\Users\vinic\OneDrive\Documentos\VnZ Cortes\` (só ler, pra adaptar).
+- Não alterar nada em `%USERPROFILE%\OneDrive\Documentos\VnZ Cortes\` (só ler, pra adaptar).
 - Não fazer `git push` nem criar repositório no GitHub sem o Vini aprovar.
 - O app escuta só em `127.0.0.1`, porta `8766`.
 - O título é sempre o do Vini: nada no código reescreve `Edit.titulo` além da ação "Salvar texto".
@@ -62,7 +62,7 @@ vnz-edits-postador/
     test_config.py test_edits.py test_texto.py test_agenda.py test_buffer.py test_redes.py test_motor.py test_app.py
 ```
 
-Referências pra adaptar (só leitura): `C:\Users\vinic\OneDrive\Documentos\VnZ Cortes\vnz-clipper\postador\vnz_postador\buffer.py`, `...\redes\*.py`, `...\app\backend\escolha_ia.py`, `...\app\abrir.cmd`.
+Referências pra adaptar (só leitura): `%USERPROFILE%\OneDrive\Documentos\VnZ Cortes\vnz-clipper\postador\vnz_postador\buffer.py`, `...\redes\*.py`, `...\app\backend\escolha_ia.py`, `...\app\abrir.cmd`.
 
 ---
 
@@ -76,7 +76,7 @@ Referências pra adaptar (só leitura): `C:\Users\vinic\OneDrive\Documentos\VnZ 
 - Produces:
   - `FUSO: timezone` (= `timezone(timedelta(hours=-3))`), `RAIZ: Path` (raiz do projeto), `ARQ_CONFIG = RAIZ / "config.yaml"`
   - `PADRAO: dict` com exatamente estas chaves e valores:
-    `pasta_prontos: "C:\\Users\\vinic\\OneDrive\\Documentos\\VnZ Edits\\Prontos"`, `redes: ["instagram", "youtube"]`, `posts_por_dia: 1`, `horario_base: "19:00"`, `variacao_min: 20`, `carencia_min: 30`, `max_agendados_por_canal: 10`, `descricao_canal: "Canal VnZ Edits: edits curtos e verticais de streamers, principalmente o Coringa (LOUD), com funk e momentos de resenha."`, `legenda_modelo: "{titulo} 🔥 qual parte você mais curtiu?"`, `hashtags_padrao: ["#edit", "#edits", "#coringa", "#loudcoringa", "#vnzedits"]`, `youtube_categoria: "24"`, `porta: 8766`
+    `pasta_prontos: "%USERPROFILE%\\OneDrive\\Documentos\\VnZ Edits\\Prontos"`, `redes: ["instagram", "youtube"]`, `posts_por_dia: 1`, `horario_base: "19:00"`, `variacao_min: 20`, `carencia_min: 30`, `max_agendados_por_canal: 10`, `descricao_canal: "Canal VnZ Edits: edits curtos e verticais de streamers, principalmente o Coringa (LOUD), com funk e momentos de resenha."`, `legenda_modelo: "{titulo} 🔥 qual parte você mais curtiu?"`, `hashtags_padrao: ["#edit", "#edits", "#coringa", "#loudcoringa", "#vnzedits"]`, `youtube_categoria: "24"`, `porta: 8766`
   - `CHAVES_REGRAS = ("redes", "posts_por_dia", "horario_base", "variacao_min", "carencia_min", "max_agendados_por_canal")`
   - `ler(arq: Path = ARQ_CONFIG) -> dict` — cópia de `PADRAO` atualizada com o que houver no YAML
   - `salvar_regras(novas: dict, arq: Path = ARQ_CONFIG) -> dict` — valida, grava só chaves de `CHAVES_REGRAS` (ignora as outras), devolve a config completa; `ValueError` com mensagem em português se inválido
@@ -501,7 +501,7 @@ def test_estado_e_semana(): ...             # /api/estado tem buffer.ok e claude
 ### Task 8: Interface (tela única)
 
 **Files:**
-- Create/Modify: `web/index.html`, `web/estilo.css`, `web/app.js`, `web/logo.png` (cópia de `C:\Users\vinic\OneDrive\Documentos\VnZ Edits\Identidade Visual\vnzedits.png`)
+- Create/Modify: `web/index.html`, `web/estilo.css`, `web/app.js`, `web/logo.png` (cópia de `%USERPROFILE%\OneDrive\Documentos\VnZ Edits\Identidade Visual\vnzedits.png`)
 
 **Interfaces:**
 - Consumes: rotas da Task 7.
@@ -512,7 +512,7 @@ def test_estado_e_semana(): ...             # /api/estado tem buffer.ok e claude
   - **Direita:** `/api/semana`; dias sem slot aparecem como "livre".
   - Atualiza `/api/edits` e `/api/semana` a cada 15 s e depois de cada ação; nada de biblioteca externa nem build.
 
-- [ ] **Step 1: Montar o ambiente de simulação** — `.env` com `MODO_SIMULACAO=sim`; `config.yaml` com `pasta_prontos` = `%TEMP%\vnz-edits-sim\Prontos`; copiar `C:\Users\vinic\OneDrive\Documentos\VnZ Edits\Projetos\Coringa Tsuley Funk\coringa no japao - tsuley funk.mp4` pra uma pasta temporária fora do projeto (só cópia, nunca mexer no original).
+- [ ] **Step 1: Montar o ambiente de simulação** — `.env` com `MODO_SIMULACAO=sim`; `config.yaml` com `pasta_prontos` = `%TEMP%\vnz-edits-sim\Prontos`; copiar `%USERPROFILE%\OneDrive\Documentos\VnZ Edits\Projetos\Coringa Tsuley Funk\coringa no japao - tsuley funk.mp4` pra uma pasta temporária fora do projeto (só cópia, nunca mexer no original).
 - [ ] **Step 2: Implementar `web/*`.**
 - [ ] **Step 3: Verificar no navegador do app** — `.venv\Scripts\python -m vnz_edits` em segundo plano, abrir `http://127.0.0.1:8766`. Conferir, com screenshot: enviar o vídeo copiado com título "Coringa no Japão - Tsuley Funk" → aparece "Claude escrevendo…" e depois "esperando você"; editar a legenda e salvar; "Postar agora" → as duas redes "agendado" e os slots aparecem na semana; `.mov` recusado com a mensagem; Regras salva e recusa `25:00`. Corrigir o que estiver quebrado. Parar o servidor no fim.
 - [ ] **Step 4: Rodar a suíte toda** → PASS.

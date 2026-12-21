@@ -1,7 +1,8 @@
 # Copie para config.yaml (fica fora do Git) e ajuste. As regras também mudam pela tela, no botão "Regras".
 
-# Pasta onde ficam os edits prontos (o que você envia pela tela vai pra cá; dá pra exportar direto do CapCut pra ela)
-pasta_prontos: C:\Users\vinic\OneDrive\Documentos\VnZ Edits\Prontos
+# Pasta onde ficam os edits prontos (o que você envia pela tela vai pra cá; dá pra exportar direto do CapCut pra ela).
+# Sem esta linha, o app usa a pasta "Prontos" ao lado da pasta do projeto (ex.: ...\VnZ Edits\Prontos).
+# pasta_prontos: D:\Edits\Prontos
 
 # Redes onde postar: instagram, youtube
 redes: [instagram, youtube]

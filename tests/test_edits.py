@@ -103,15 +103,29 @@ def test_varrer_reexportado_antes_de_publicar_marca_troca(pasta):
     assert e2.id == e.id and e2.video_trocado and e2.aviso is None
 
 
-def test_varrer_reexportado_depois_de_publicar_avisa(pasta):
+def test_varrer_reexportado_depois_de_sair_numa_rede_troca_so_o_que_falta(pasta):
     _arquivo(pasta, "Resenha.mp4", b"v1", idade_s=600)
     [e] = pasta.varrer(AGORA)
     e.redes["instagram"] = PostRede(status="publicado")
+    e.redes["youtube"] = PostRede(status="agendado", post_id="p2", quando=AGORA.isoformat())
     pasta.salvar(e)
     _arquivo(pasta, "Resenha.mp4", b"v2", idade_s=60)
     [e2] = pasta.varrer(AGORA)
-    assert not e2.video_trocado and "já foi publicado" in e2.aviso
-    assert pasta.varrer(AGORA) == []  # não avisa de novo a cada varredura
+    assert e2.video_trocado and e2.aviso is None  # o YouTube sai com o vídeo novo; o Instagram já saiu
+    assert situacao(e2, AGORA, 30)[0] != "erro"
+
+
+def test_varrer_reexportado_depois_de_sair_em_todas_ignora_sem_erro(pasta):
+    _arquivo(pasta, "Resenha.mp4", b"v1", idade_s=600)
+    [e] = pasta.varrer(AGORA)
+    e.redes = {"instagram": PostRede(status="publicado"), "youtube": PostRede(status="publicado")}
+    e.origem_texto = "claude"
+    pasta.salvar(e)
+    _arquivo(pasta, "Resenha.mp4", b"v2", idade_s=60)
+    assert pasta.varrer(AGORA) == []
+    e2 = pasta.carregar(e.id)
+    assert not e2.video_trocado and e2.aviso is None and situacao(e2, AGORA, 30)[0] == "publicado"
+    assert pasta.varrer(AGORA) == []
 
 
 def test_video_grande_fica_com_aviso(pasta, monkeypatch):
@@ -226,3 +240,11 @@ def test_situacao_enviando_mostra_agendando(pasta):
              legenda="l", hashtags=["#a"], origem_texto="claude",
              redes={"instagram": PostRede(status="enviando", quando=datetime(2026, 12, 22, 19, 0, tzinfo=FUSO).isoformat())})
     assert situacao(e, AGORA, 30) == ("agendado", "agendado · IG ter 19:00")
+
+
+@pytest.mark.parametrize("titulo", ["NUL", "con", "Aux.final", "COM1", "lpt9"])
+def test_titulo_com_nome_reservado_do_windows_vira_nome_aceito(pasta, titulo):
+    nome = nome_seguro(titulo)
+    assert nome.split(".")[0].upper() not in {"CON", "PRN", "AUX", "NUL", "COM1", "LPT9"}
+    e = pasta.importar(io.BytesIO(b"v1"), titulo, AGORA)
+    assert pasta.carregar(e.id).titulo == titulo and pasta.video(e.id).read_bytes() == b"v1"

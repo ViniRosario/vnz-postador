@@ -13,7 +13,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 ARQ_CONFIG = RAIZ / "config.yaml"
 
 PADRAO: dict = {
-    "pasta_prontos": "C:\\Users\\vinic\\OneDrive\\Documentos\\VnZ Edits\\Prontos",
+    "pasta_prontos": str(RAIZ.parent / "Prontos"),  # VnZ Edits\Prontos, ao lado da pasta do projeto
     "redes": ["instagram", "youtube"],
     "posts_por_dia": 1,
     "horario_base": "19:00",
