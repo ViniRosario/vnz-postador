@@ -507,10 +507,16 @@ function ligar() {
       aviso("Salve o texto antes de postar.", true);
       return;
     }
-    if (!confirm(`Postar “${e.titulo}” agora? Sai em uns 2 minutos nas redes que ainda não publicaram.`)) return;
+    if (!confirm(`Postar “${e.titulo}” agora? Sai em uns 2 minutos nas redes que ainda não publicaram `
+      + "(o YouTube espera, se o último Short saiu há menos de 24 h).")) return;
     acao(ev.currentTarget, async () => {
-      await api("POST", `/api/edits/${encodeURIComponent(e.id)}/postar-agora`);
-      aviso("Agendado pra sair em uns 2 minutos.");
+      const novo = await api("POST", `/api/edits/${encodeURIComponent(e.id)}/postar-agora`);
+      // O Buffer grátis só deixa sair 1 Short a cada 24 h: o YouTube pode ter ficado pra mais tarde.
+      const depois = Object.entries(novo.redes)
+        .filter(([, p]) => p.status === "agendado" && p.quando && new Date(p.quando) - Date.now() > 10 * 60e3)
+        .map(([r, p]) => `o ${REDES[r].nome} sai ${brasilia(p.quando).texto} (limite de 24 h do Buffer)`);
+      aviso(depois.length ? `Agendado: ${depois.join("; ")}; o resto sai em uns 2 minutos.`
+        : "Agendado pra sair em uns 2 minutos.");
       await atualizarTela();
     }, "Postando…");
   });

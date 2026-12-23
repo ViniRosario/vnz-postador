@@ -16,10 +16,10 @@ from datetime import datetime, timedelta
 from typing import BinaryIO, Callable
 
 from . import config, redes, texto
-from .agenda import proximo_horario
+from .agenda import JANELA_LIMITE, LIMITE_24H, cabe_no_limite, primeiro_no_limite, proximo_horario
 from .buffer import ErroBuffer, ErroConexao, ErroLimite, PostSumiu, SemCanal
 from .config import FUSO
-from .edits import NOMES, Edit, Pasta, PostRede
+from .edits import DIAS, NOMES, Edit, Pasta, PostRede
 from .texto import HASHTAG, MAX_LEGENDA, Texto
 
 INTERVALO_AGENDAR = timedelta(minutes=10)   # edit novo pronto: lê o Buffer de novo se a última leitura tem 10 min
@@ -155,7 +155,7 @@ class Motor:
                 if not self._precisa_ler(cfg, agora):
                     return
             edits = self.pasta.listar()
-            desde = agora.replace(hour=0, minute=0, second=0, microsecond=0)
+            desde = agora - JANELA_LIMITE  # o limite de 24 h do Buffer precisa do que saiu desde ontem
             for e in edits:
                 for p in e.redes.values():
                     if p.status in ("agendado", "enviando") and p.quando:
@@ -206,6 +206,11 @@ class Motor:
                     mudou = True
             if mudou:
                 self.pasta.salvar(edit)
+
+    def _ocupados(self, rede: str, menos: str | None = None) -> list[datetime]:
+        """Horários dos posts da rede na última leitura do Buffer (os que deram erro não contam)."""
+        return [_quando(x["dueAt"]) for x in (self._posts or {}).get(rede, [])
+                if x["status"] != "error" and x.get("dueAt") and x["id"] != menos]
 
     def _no_cache(self, rede: str, post: dict | None = None, tirar: str | None = None) -> None:
         if self._posts is None or rede not in self._posts:
@@ -263,7 +268,7 @@ class Motor:
                 edit.redes[rede] = PostRede(status="erro", erro=VIDEO_SUMIU)
                 self.pasta.salvar(edit)
                 continue
-            ocupados = [_quando(x["dueAt"]) for x in self._posts[rede] if x["status"] != "error" and x.get("dueAt")]
+            ocupados = self._ocupados(rede)
             outros = [_quando(q.quando) for r, q in edit.redes.items()
                       if r != rede and q.quando and q.status in ("agendado", "publicado", "enviando")]
             quando = proximo_horario(rede, ocupados, agora, cfg, outros)
@@ -318,7 +323,10 @@ class Motor:
             for rede in cfg["redes"]:
                 p = edit.redes.get(rede)
                 if not (p and p.status == "publicado"):
-                    self._trocar_post(edit, rede, None, cfg)
+                    # sai em ~2 min; o YouTube espera, se o último Short saiu há menos de 24 h
+                    ocupados = self._ocupados(rede, menos=p.post_id if p else None)
+                    quando = primeiro_no_limite(rede, ocupados, self.relogio() + FOLGA_RECRIAR)
+                    self._trocar_post(edit, rede, quando, cfg)
             return edit
 
     def mudar_horario(self, id: str, rede: str, quando: datetime) -> Edit:
@@ -336,6 +344,13 @@ class Motor:
                 raise ja_saiu
             if edit.origem_texto is None:
                 raise ValueError(ESPERE_LEGENDA)
+            ocupados = self._ocupados(rede, menos=p.post_id if p else None)
+            if not cabe_no_limite(rede, ocupados, quando):
+                livre = primeiro_no_limite(rede, ocupados, quando).astimezone(FUSO)
+                limite = LIMITE_24H[rede]
+                raise ValueError(f"O Buffer só deixa sair {limite} post{'s' if limite > 1 else ''} do {NOMES[rede]} "
+                                 f"a cada 24 h. A partir desse horário, o primeiro livre é "
+                                 f"{DIAS[livre.weekday()]} {livre:%d/%m} às {livre:%H:%M}.")
             if self._trocar_post(edit, rede, quando.astimezone(FUSO), cfg) == "publicado":
                 raise ja_saiu
             return edit

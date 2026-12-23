@@ -15,6 +15,9 @@ hashtags; o app escolhe um horário livre na semana e agenda nas três redes. Tu
 - **Espera 30 minutos** antes de agendar, pra você conferir e mudar o texto se quiser.
 - **Agenda sem cara de robô:** 1 post por dia em cada rede, por volta das 19h, com uns minutos sorteados pra mais ou
   pra menos, e as redes nunca no mesmo minuto. Respeita o que você agendou à mão no Buffer.
+- **Limite do YouTube:** no plano grátis o Buffer só deixa sair 1 Short a cada 24 horas corridas. O app agenda o
+  YouTube só depois disso (o **Postar agora** deixa o YouTube pra quando puder, e o **Mudar horário** avisa o
+  primeiro horário livre). Com mais de 1 post por dia, o YouTube vai ficando pra trás das outras redes.
 - **Acompanha até sair:** confere no Buffer logo depois do horário e marca "publicado" com o link do post.
 - **Cabe no plano grátis do Buffer:** o app guarda o que leu do Buffer e só pergunta de novo quando precisa
   (edit novo pra agendar, post que passou da hora, semana com mais de 3 horas). Com um edit por dia e a tela aberta

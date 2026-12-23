@@ -206,6 +206,33 @@ def test_postar_agora_sem_legenda_recusa(amb):
         amb.m.postar_agora(e.id)
 
 
+def test_postar_agora_nao_estoura_o_limite_de_24h_do_youtube(amb):
+    """23/12: o Short de ontem saiu às 19:08 e o "Postar agora" das 11:44 foi recusado pelo Buffer."""
+    ontem = datetime(2026, 12, 21, 19, 8, tzinfo=FUSO)
+    _manual(amb, "youtube", ontem)
+    amb.rel.agora = datetime(2026, 12, 22, 11, 40, tzinfo=FUSO)
+    amb.m.atualizar_status()  # leitura do Buffer feita hoje cedo
+    e = amb.m.importar(io.BytesIO(b"video"), "X")
+    amb.m.ciclo()
+    e = amb.m.postar_agora(e.id)
+    ig, yt = e.redes["instagram"], e.redes["youtube"]
+    assert ig.status == "agendado" and _q(ig.quando) == amb.rel() + timedelta(minutes=2)
+    assert yt.status == "agendado" and _q(yt.quando) - ontem >= timedelta(hours=24)
+    assert _q(yt.quando).date() == date(2026, 12, 22)
+
+
+def test_mudar_horario_do_youtube_avisa_o_limite_de_24h(amb):
+    _manual(amb, "youtube", datetime(2026, 12, 21, 14, 0, tzinfo=FUSO))
+    e = _novo(amb)
+    antigo = e.redes["youtube"].post_id
+    assert _q(e.redes["youtube"].quando) - datetime(2026, 12, 21, 14, 0, tzinfo=FUSO) >= timedelta(hours=24)
+    with pytest.raises(ValueError, match="24 h"):
+        amb.m.mudar_horario(e.id, "youtube", datetime(2026, 12, 21, 20, 0, tzinfo=FUSO))
+    assert antigo in amb.buf.posts  # recusou sem apagar o post que estava valendo
+    e = amb.m.mudar_horario(e.id, "youtube", datetime(2026, 12, 22, 14, 30, tzinfo=FUSO))
+    assert _q(e.redes["youtube"].quando) == datetime(2026, 12, 22, 14, 30, tzinfo=FUSO)
+
+
 def test_mudar_horario_recusa_passado_e_publicado(amb):
     e = _novo(amb)
     antigo = e.redes["instagram"].post_id
